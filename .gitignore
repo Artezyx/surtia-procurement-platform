@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.db*
+*.user
+.env*
+*.log
+__pycache__/
+publish/
+appsettings.*.local.json
