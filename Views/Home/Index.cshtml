@@ -1,0 +1,37 @@
+@model Board
+@inject Gateway G
+@{var op=User.IsInRole("Operador");}
+<small>Almacén central / Materiales</small><h1>Control de abastecimiento</h1>
+<div class="grid">
+<article>Materiales<strong>@Model.Items.Count</strong></article>
+<article>Bajo mínimo<strong>@Model.Items.Count(x=>x.Suggested>0)</strong></article>
+<article>Por autorizar<strong>@Model.Orders.Count(x=>x.Status==Stage.Pendiente)</strong></article></div>
+@if(op){<section><h2>Asistente de reposición</h2><form class="line" method="post" asp-action="Plan"><input name="request" size="50" placeholder="Ej. Reponer PEL-045" maxlength="250" required><button>Preparar propuesta</button></form><p>Usa un SKU en modo local. Con IA puedes describir el material. Toda propuesta requiere autorización.</p></section>}
+<section><h2>Existencias</h2><table>
+<thead><tr><th>Material</th><th>Saldo</th><th>Mínimo</th><th>Compra sugerida</th><th>Acción</th></tr></thead>
+<tbody>@foreach(var x in Model.Items){
+<tr><td><small>@x.Sku</small><br>@x.Name</td><td>@x.Stock</td><td>@x.Minimum</td><td>@x.Suggested</td>
+<td>@if(Model.Busy(x.Id)){<b>En trámite</b>}
+else if(x.Suggested==0){<span>Suficiente</span>}
+else if(op){<form asp-action="Propose" asp-route-id="@x.Id" method="post"><button>Proponer compra</button></form>}
+else{<b>Reponer</b>}</td></tr>
+}</tbody></table>
+@if(op){
+<details><summary>Registrar entrada o salida</summary>
+<form class="line" asp-action="Move" method="post"><select name="id" aria-label="Material">@foreach(var x in Model.Items){<option value="@x.Id">@x.Sku</option>}</select>
+<input type="number" name="delta" placeholder="Ej. -15 o 20" required><input name="reason" placeholder="Motivo" maxlength="100" required><button>Guardar ajuste</button></form></details>
+}
+</section>
+<h2>Solicitudes</h2>
+@if(!Model.Orders.Any()){<p>Las propuestas de compra aparecerán aquí.</p>}
+@foreach(var o in Model.Orders){
+<article><div class="line"><h3>#@o.Id · @o.Item.Sku · @o.Units unidades</h3><b>@o.Status</b></div>
+<p>Saldo al crear la solicitud · @o.Initial unidades</p><p>@o.Reason</p><p>@o.Note</p>
+@if(!op && o.Status==Stage.Pendiente){
+<form asp-action="Decide" asp-route-id="@o.Id" class="line" method="post"><input name="note" placeholder="Motivo de la decisión" required maxlength="180">
+<button name="decision" value="yes">Aprobar</button><button class="alt" name="decision" value="no">Rechazar</button></form>}
+@if(!op && o.Status==Stage.Aprobada && G.Connected){
+<form asp-action="Send" asp-route-id="@o.Id" method="post"><button>Enviar al ERP</button></form>}
+@if(op && (o.Status==Stage.Enviada || (!G.Connected && o.Status==Stage.Aprobada))){
+<form asp-action="Receive" asp-route-id="@o.Id" method="post"><button>Confirmar recepción total</button></form>}
+</article>}

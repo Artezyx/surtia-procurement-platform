@@ -1,0 +1,18 @@
+name: Verificación
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet publish -c Release -o ../demo
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python tests/scenario.py ../demo

@@ -1,0 +1,14 @@
+@inject Gateway G
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surtia · Abastecimiento</title><link rel="stylesheet" href="/site.css"></head>
+<body><header><nav><a href="/" class="logo"><i>◩</i> Surtia</a><span>Abastecimiento</span>
+@if (User.Identity!.IsAuthenticated) {
+<a href="/">Panel</a><a href="/Home/History">Historial</a>
+<form asp-action="Logout" method="post"><button>@User.Identity.Name · Salir</button></form>
+}
+</nav></header><main>
+@if (TempData["Notice"] is string msg) {<p role="status">@msg</p>}
+@RenderBody()
+<footer>Surtia &nbsp; / &nbsp; @(G.Enabled ? "IA configurada" : "Análisis local") · @(G.Connected ? "Conector configurado" : "Sin conexión externa")</footer>
+</main></body></html>

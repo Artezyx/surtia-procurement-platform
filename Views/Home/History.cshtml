@@ -1,0 +1,5 @@
+@model List<Audit>
+<small>TRAZABILIDAD</small><h1>Historial de actividad</h1>
+<section><table><thead><tr><th>Fecha UTC</th><th>Perfil</th><th>Movimiento</th></tr></thead>
+<tbody>@foreach(var e in Model){<tr><td>@e.Utc.ToString("dd/MM/yyyy HH:mm")</td><td>@e.Actor</td><td>@e.Action</td></tr>}</tbody></table>
+@if(Model.Count==0){<p>Aún no hay movimientos.</p>}</section>
